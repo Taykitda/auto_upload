@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MicroNature · 植物百科自动上传</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="bg-scene" aria-hidden="true"></div>
+
+  <div class="shell">
+    <header>
+      <div class="badge">
+        <span class="badge-dot"></span>
+        MicroNature Agent
+      </div>
+      <h1>植物百科自动上传</h1>
+      <p class="subtitle">
+        输入植物名称自动生成百科，或上传 Excel 批量导入；配图完成后人工确认，再提交至后台并写入记录表。
+      </p>
+    </header>
+
+    <section class="panel">
+      <div class="steps" id="workflow-steps">
+        <div class="step" data-step="0">
+          <span class="step-num">01</span>
+          <span class="step-label">识别并生成</span>
+        </div>
+        <div class="step" data-step="1">
+          <span class="step-num">02</span>
+          <span class="step-label">爬取配图</span>
+        </div>
+        <div class="step" data-step="2">
+          <span class="step-num">03</span>
+          <span class="step-label">人工审核</span>
+        </div>
+        <div class="step" data-step="3">
+          <span class="step-num">04</span>
+          <span class="step-label">自动填报</span>
+        </div>
+      </div>
+
+      <div class="mode-tabs" id="mode-tabs">
+        <button type="button" class="mode-tab active" data-mode="text">文本输入</button>
+        <button type="button" class="mode-tab" data-mode="excel">Excel 批量</button>
+      </div>
+
+      <form id="upload-form">
+        <div class="form-group" id="text-input-group">
+          <label for="user_input">植物名称 / 描述</label>
+          <div class="input-wrap">
+            <input
+              id="user_input"
+              type="text"
+              placeholder="例如：琴叶榕、龟背竹、虎皮兰"
+              autocomplete="off"
+            />
+          </div>
+          <div class="chips">
+            <button type="button" class="chip" data-plant="琴叶榕">琴叶榕</button>
+            <button type="button" class="chip" data-plant="龟背竹">龟背竹</button>
+            <button type="button" class="chip" data-plant="君子兰">君子兰</button>
+            <button type="button" class="chip" data-plant="蝴蝶兰">蝴蝶兰</button>
+          </div>
+        </div>
+
+        <div class="form-group" id="excel-input-group" hidden>
+          <label for="excel_file">上传 Excel 表格</label>
+          <div class="file-wrap">
+            <input id="excel_file" type="file" accept=".xlsx,.xlsm" />
+          </div>
+          <p class="field-hint">
+            表格列：用户输入、植物中文名、拉丁名、科别归类、光照要求、宠物毒性、栽培难度、水分需求、植物履历与养护偏好、养护秘笈。空白列将由大模型自动补全。
+          </p>
+          <label class="toggle-row" for="skip_approval">
+            <input id="skip_approval" type="checkbox" />
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span class="toggle-text">
+              <strong>跳过人工审核</strong>
+              <small>开启后批量处理将直接自动填报，不再逐条确认</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary" id="submit-btn">开始生成百科</button>
+          <span class="hint" id="submit-hint">预计 30 秒～2 分钟 · 生成与配图完成后需人工确认再提交</span>
+        </div>
+
+        <div class="loading-overlay" id="loading">
+          <div class="spinner"></div>
+          <span id="loading-text">正在执行：识别并生成...</span>
+        </div>
+      </form>
+
+      <div class="result-panel" id="result-panel">
+        <div class="status-bar" id="status-bar">
+          <div>
+            <div class="status-title" id="status-title">等待提交</div>
+            <div class="status-meta" id="status-meta"></div>
+          </div>
+        </div>
+
+        <div class="error-msg" id="error-box" hidden></div>
+
+        <div class="approval-actions" id="approval-actions" hidden>
+          <p class="approval-hint">请核对并可直接修改下方百科信息，确认无误后再提交至后台。</p>
+          <div class="approval-buttons">
+            <button type="button" class="btn-primary" id="approve-btn">确认提交至后台</button>
+            <button type="button" class="btn-secondary" id="reject-btn">取消</button>
+          </div>
+        </div>
+
+        <div class="result-grid" id="result-grid" hidden>
+          <div class="image-card" id="image-card"></div>
+          <div class="info-card" id="info-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      LangGraph 工作流 · 文本/Excel → 爬图 → 审核 → 填报 → 记录
+    </footer>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

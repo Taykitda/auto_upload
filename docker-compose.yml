@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  auto-upload:
+    build: .
+    container_name: auto_upload_botany
+    restart: always
+    ports:
+      - "8008:8008"
+    env_file:
+      - .env
+    volumes:
+      - ./cookie:/app/cookie
+      - ./excel:/app/excel
+      - ./picture:/app/picture
+      - ./uploads:/app/uploads

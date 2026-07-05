@@ -1,0 +1,15 @@
+venv/
+.venv/
+cookie/
+uploads/*
+!uploads/.gitkeep
+picture/*
+excel/*
+.git/
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
